@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Suivi Pro - Gestion d'Heures & Repas</title>
+  <title>Suivi Pro - Fiche de Suivi d'Activité</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -31,395 +31,147 @@
       body * { visibility: hidden; }
       #printable-pdf-template, #printable-pdf-template * { visibility: visible; }
       #printable-pdf-template { position: absolute; left: 0; top: 0; width: 100%; }
-      .no-print { display: none !important; }
     }
-    .pdf-page-1, .pdf-page-2 {
-      width: 100%;
-      max-width: 780px;
+    
+    .pdf-page {
+      width: 210mm;
       margin: 0 auto;
-      padding: 16px;
-      font-size: 10px;
-      line-height: 1.3;
+      padding: 8mm 10mm;
       box-sizing: border-box;
       background: white;
       color: #0f172a;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .pdf-page-break {
       page-break-before: always;
+      break-before: page;
+    }
+    .pdf-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      table-layout: fixed;
+    }
+    .pdf-table th {
+      background-color: #0f172a;
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 8px;
+      padding: 5px 3px;
+      text-align: left;
+    }
+    .pdf-table td {
+      padding: 4px 3px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 8.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pdf-table tr:nth-child(even) td {
+      background-color: #f8fafc;
     }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen font-sans pb-16 transition-colors duration-200 flex flex-col justify-between">
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen font-sans pb-16 transition-colors duration-200">
 
-  <div>
-    <!-- EN-TÊTE PRINCIPAL ET LOGO -->
-    <header class="bg-slate-900 text-white shadow-md border-b border-slate-800 sticky top-0 z-40">
-      <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
-        
-        <div class="flex items-center space-x-3 cursor-pointer" onclick="location.reload()">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-sky-400 p-0.5 shadow-lg shadow-blue-500/20 flex items-center justify-center">
-            <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center">
-              <svg class="w-5 h-5 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"/>
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M12 15v6"/>
-                <path d="M9.5 9.5L4.2 6.8"/>
-                <path d="M14.5 9.5l5.3-2.7"/>
-              </svg>
-            </div>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-base font-extrabold tracking-tight text-white">SUIVI<span class="text-blue-500">PRO</span></h1>
-              <span class="text-[9px] font-mono font-semibold bg-blue-500/10 text-blue-400 px-1.5 py-0.5 rounded border border-blue-500/20">v2.8</span>
-            </div>
-            <p class="text-[11px] text-slate-400 font-medium leading-none mt-0.5">Heures, Repas & Absences</p>
-          </div>
+  <header class="bg-slate-900 text-white shadow-md border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xl font-black tracking-wider text-white">SUIVI<span class="text-blue-500">PRO</span></h1>
+          <span class="text-[10px] font-mono font-semibold bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded border border-blue-500/20">v4.0</span>
         </div>
-        
-        <div class="flex items-center space-x-3">
-          <div id="live-datetime" class="hidden md:flex items-center gap-2 text-xs text-slate-300 font-mono bg-slate-800/80 px-3 py-1.5 rounded-xl border border-slate-700/80">
-            <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            <span id="live-datetime-text"></span>
-          </div>
+        <p class="text-xs text-slate-400 font-medium leading-none mt-1">Fiche de Suivi d'Activité Chauffeur</p>
+      </div>
 
-          <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition border border-slate-700 flex items-center justify-center" title="Basculer le thème">
-            <span id="theme-icon">🌙</span>
-          </button>
+      <div class="flex items-center space-x-2">
+        <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition border border-slate-700 flex items-center justify-center" title="Basculer le thème">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-          <div id="user-status-bar" class="flex items-center space-x-2 text-sm">
-            <span id="current-user-badge" class="bg-slate-800 px-3 py-1.5 rounded-full text-slate-300 border border-slate-700 text-xs font-semibold">Non connecté</span>
-            <button id="logout-btn" onclick="logout()" class="hidden bg-rose-600 hover:bg-rose-700 px-3 py-1.5 rounded-full text-white font-semibold text-xs transition shadow-sm">Déconnexion</button>
-          </div>
+  <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+
+    <!-- IDENTITÉ CHAUFFEUR -->
+    <section class="bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h2 class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+          👤 Informations Chauffeur
+        </h2>
+        <span id="save-indicator" class="text-[10px] bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400 font-bold px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-900">
+          💾 Enregistré sur cet appareil
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Nom & Prénom *</label>
+          <input type="text" id="driver-name" onchange="saveProfile()" placeholder="Ex: Jean DUPONT" class="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 dark:text-white font-semibold focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Matricule</label>
+          <input type="text" id="driver-matricule" onchange="saveProfile()" placeholder="Ex: CH-402" class="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 dark:text-white font-semibold focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">Immatriculation Véhicule</label>
+          <input type="text" id="driver-plate" onchange="saveProfile()" placeholder="Ex: AA-123-BB" class="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 dark:text-white font-semibold focus:ring-2 focus:ring-blue-500">
         </div>
       </div>
-    </header>
+    </section>
 
-    <main class="max-w-6xl mx-auto px-4 mt-8">
-
-      <!-- ÉCRAN DE CONNEXION -->
-      <section id="login-view" class="max-w-md mx-auto bg-white dark:bg-slate-900 p-8 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 transition-all">
-        
-        <div class="flex rounded-2xl bg-slate-100 dark:bg-slate-950 p-1.5 mb-6 border border-slate-200 dark:border-slate-800">
-          <button id="tab-btn-driver" onclick="switchLoginTab('driver')" class="w-1/2 py-2.5 text-xs font-bold rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition flex items-center justify-center gap-1.5">
-            🚚 Chauffeur
-          </button>
-          <button id="tab-btn-manager" onclick="switchLoginTab('manager')" class="w-1/2 py-2.5 text-xs font-bold rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5">
-            📊 Gestionnaire
-          </button>
-        </div>
-
-        <div class="text-center mb-6">
-          <h2 id="login-title" class="text-xl font-bold text-slate-900 dark:text-white">Connexion Chauffeur</h2>
-          <p id="login-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Sélectionnez votre profil et entrez votre code PIN</p>
-        </div>
-
-        <!-- Formulaire Chauffeur -->
-        <div id="login-form-driver" class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Chauffeur</label>
-            <select id="login-driver-id" class="w-full p-3.5 border rounded-xl bg-slate-50 dark:bg-slate-950 dark:border-slate-800 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-blue-500">
-              <option value="">-- Sélectionner un chauffeur --</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Code PIN</label>
-            <div class="relative">
-              <input type="password" id="login-pin-driver" maxlength="6" inputmode="numeric" placeholder="••••" class="w-full p-3.5 pr-12 border rounded-xl bg-slate-50 dark:bg-slate-950 dark:border-slate-800 dark:text-white text-center tracking-widest text-xl font-mono focus:ring-2 focus:ring-blue-500">
-              <button type="button" onclick="togglePasswordVisibility('login-pin-driver', 'eye-icon-driver')" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm">
-                <span id="eye-icon-driver">👁️‍🗨️</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Formulaire Gestionnaire -->
-        <div id="login-form-manager" class="space-y-4 hidden">
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Gestionnaire</label>
-            <select id="login-manager-id" class="w-full p-3.5 border rounded-xl bg-slate-50 dark:bg-slate-950 dark:border-slate-800 dark:text-white font-semibold text-sm focus:ring-2 focus:ring-blue-500"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Code PIN</label>
-            <div class="relative">
-              <input type="password" id="login-pin-manager" maxlength="6" inputmode="numeric" placeholder="••••" class="w-full p-3.5 pr-12 border rounded-xl bg-slate-50 dark:bg-slate-950 dark:border-slate-800 dark:text-white text-center tracking-widest text-xl font-mono focus:ring-2 focus:ring-blue-500">
-              <button type="button" onclick="togglePasswordVisibility('login-pin-manager', 'eye-icon-manager')" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm">
-                <span id="eye-icon-manager">👁️‍🗨️</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div id="login-error" class="hidden mt-4 text-rose-600 dark:text-rose-400 text-xs font-semibold text-center bg-rose-50 dark:bg-rose-950/50 p-3 rounded-xl border border-rose-200 dark:border-rose-900"></div>
-
-        <button onclick="handleLogin()" class="w-full mt-6 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold py-3.5 rounded-xl shadow-lg shadow-blue-500/20 transition text-sm">Se Connecter</button>
-      </section>
-
-      <!-- APPLICATION PRINCIPALE -->
-      <div id="app-content" class="hidden space-y-6">
-
-        <!-- ESPACE CHAUFFEUR -->
-        <section id="driver-space" class="space-y-6">
-          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
-            <div class="flex items-center space-x-2">
-              <button onclick="changeMonth(-1)" class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs transition flex items-center gap-1">◄ Mois Précédent</button>
-              <input type="month" id="driver-month-picker" onchange="loadDriverMonthData()" class="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl font-bold bg-slate-50 dark:bg-slate-950 dark:text-white text-xs">
-              <button onclick="changeMonth(1)" class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs transition flex items-center gap-1">Mois Suivant ►</button>
-            </div>
-
-            <div class="flex items-center space-x-3">
-              <button onclick="openChangePinModal()" class="text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 px-3.5 py-2.5 rounded-xl font-semibold border border-slate-200 dark:border-slate-800 transition">🔑 Modifier mon PIN</button>
-              <button onclick="fetchOnlineData(true)" class="text-xs bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 hover:bg-blue-100 px-3.5 py-2.5 rounded-xl font-semibold border border-blue-200 dark:border-blue-900 transition flex items-center gap-1.5">
-                🔄 Synchroniser Cloud
-              </button>
-            </div>
-          </div>
-
-          <!-- Recapitulatif Mois Chauffeur -->
-          <div id="driver-month-summary-card" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 rounded-2xl border border-slate-800 flex flex-wrap justify-between items-center gap-4 shadow-md">
-            <div>
-              <span class="text-xs text-slate-400 font-bold uppercase block">Bilan Mensuel Global</span>
-              <div class="flex items-baseline space-x-2 mt-1">
-                <span id="driver-month-total-cent" class="text-3xl font-black text-blue-400">0.00 c</span>
-                <span id="driver-month-total-hhmm" class="text-sm text-slate-300 font-mono">(0h00)</span>
-              </div>
-            </div>
-            <div class="flex space-x-6 text-xs bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-              <div>Repas Midi : <strong id="driver-month-midi-count" class="text-blue-400 font-bold text-sm">0</strong></div>
-              <div>Repas Soir : <strong id="driver-month-soir-count" class="text-blue-400 font-bold text-sm">0</strong></div>
-            </div>
-          </div>
-
-          <div id="month-grid" class="space-y-4"></div>
-        </section>
-
-        <!-- ESPACE GESTIONNAIRE -->
-        <section id="manager-space" class="hidden space-y-6">
-          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 space-y-6">
-            <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-200 dark:border-slate-800 pb-4 gap-4">
-              <div>
-                <h2 class="text-xl font-bold text-slate-900 dark:text-white">Espace Gestionnaire</h2>
-                <p class="text-xs text-slate-500 dark:text-slate-400">Supervision, modification directe des plannings et édition des rapports de paie</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <button id="btn-tab-summary" onclick="showTab('tab-summary')" class="px-4 py-2.5 bg-blue-600 text-white font-semibold text-xs rounded-xl shadow-sm transition">Planning & Rapports</button>
-                <button id="btn-tab-drivers" onclick="showTab('tab-drivers')" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition">Gestion Chauffeurs</button>
-                <button onclick="openManagerPinModal()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition">🔑 Mon PIN</button>
-              </div>
-            </div>
-
-            <!-- ONGLET GESTION DU MOIS -->
-            <div id="tab-summary" class="space-y-6">
-              <div class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Chauffeur</label>
-                  <select id="manager-select-driver" onchange="loadManagerData()" class="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 dark:text-white text-xs font-semibold"></select>
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Période</label>
-                  <input type="month" id="manager-month-picker" onchange="loadManagerData()" class="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 dark:text-white text-xs font-semibold">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Taux Midi (€)</label>
-                  <input type="number" id="meal-midi-rate" value="15.00" step="0.5" onchange="loadManagerData()" class="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 dark:text-white text-xs font-semibold">
-                </div>
-                <div>
-                  <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Taux Soir (€)</label>
-                  <input type="number" id="meal-soir-rate" value="18.00" step="0.5" onchange="loadManagerData()" class="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 dark:text-white text-xs font-semibold">
-                </div>
-                <div class="flex items-end">
-                  <button onclick="exportToCSV()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold p-2.5 border border-transparent rounded-xl shadow-sm text-xs transition flex items-center justify-center gap-1">📥 Exporter Excel (.csv)</button>
-                </div>
-                <div class="flex items-end">
-                  <button onclick="exportToPDF()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold p-2.5 border border-transparent rounded-xl shadow-sm text-xs transition flex items-center justify-center gap-1">📄 Générer PDF (2 Pages)</button>
-                </div>
-              </div>
-
-              <!-- CARTE BILAN MOIS GESTIONNAIRE -->
-              <div id="manager-month-summary-card" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 rounded-2xl border border-slate-800 flex flex-wrap justify-between items-center gap-4 shadow-md">
-                <div>
-                  <span class="text-xs text-slate-400 font-bold uppercase block">Bilan Mensuel Chauffeur</span>
-                  <div class="flex items-baseline space-x-2 mt-1">
-                    <span id="manager-month-total-cent" class="text-3xl font-black text-blue-400">0.00 c</span>
-                    <span id="manager-month-total-hhmm" class="text-sm text-slate-300 font-mono">(0h00)</span>
-                  </div>
-                </div>
-                <div class="flex space-x-6 text-xs bg-slate-900/60 p-3 rounded-xl border border-slate-800">
-                  <div>Repas Midi : <strong id="manager-month-midi-count" class="text-blue-400 font-bold text-sm">0</strong> (<span id="manager-month-midi-cost">0€</span>)</div>
-                  <div>Repas Soir : <strong id="manager-month-soir-count" class="text-blue-400 font-bold text-sm">0</strong> (<span id="manager-month-soir-cost">0€</span>)</div>
-                </div>
-              </div>
-
-              <!-- GRILLE DU MOIS INTERACTIVE GESTIONNAIRE -->
-              <div id="manager-month-grid" class="space-y-4"></div>
-
-              <!-- TEMPLATE CACHÉ POUR GÉNÉRATION PDF -->
-              <div class="hidden">
-                <div id="printable-pdf-template"></div>
-              </div>
-
-            </div>
-
-            <!-- ONGLET CHAUFFEURS -->
-            <div id="tab-drivers" class="hidden space-y-6">
-              <div class="bg-slate-50 dark:bg-slate-950 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-                <h3 class="font-bold text-slate-900 dark:text-white text-sm">Ajouter un Chauffeur</h3>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-                  <input type="text" id="new-driver-name" placeholder="Nom Prénom *" class="p-3 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-white dark:bg-slate-900 dark:text-white">
-                  <input type="text" id="new-driver-matricule" placeholder="Matricule" class="p-3 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-white dark:bg-slate-900 dark:text-white">
-                  <input type="text" id="new-driver-plate" placeholder="Immatriculation" class="p-3 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-white dark:bg-slate-900 dark:text-white">
-                  <input type="password" id="new-driver-pin" maxlength="6" placeholder="Code PIN (ex: 1234)" class="p-3 border border-slate-200 dark:border-slate-800 rounded-xl text-xs font-mono bg-white dark:bg-slate-900 dark:text-white">
-                </div>
-                <button onclick="saveDriver()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-semibold text-xs shadow-sm transition">Ajouter le Chauffeur</button>
-              </div>
-
-              <div class="flex justify-between items-center gap-4">
-                <input type="text" id="search-driver-input" onkeyup="renderDriversList()" placeholder="🔍 Rechercher un chauffeur..." class="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl text-xs w-full md:w-64 bg-slate-50 dark:bg-slate-950 dark:text-white">
-                <span id="driver-count-badge" class="text-xs text-slate-500 font-semibold">0 chauffeur(s)</span>
-              </div>
-
-              <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                <table class="w-full text-left border-collapse bg-white dark:bg-slate-900 text-xs">
-                  <thead>
-                    <tr class="bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400 uppercase font-bold border-b border-slate-200 dark:border-slate-800">
-                      <th class="p-3.5">Nom</th>
-                      <th class="p-3.5">Matricule</th>
-                      <th class="p-3.5">Immatriculation</th>
-                      <th class="p-3.5">Code PIN</th>
-                      <th class="p-3.5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="drivers-list-table" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-                </table>
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        <!-- ESPACE ADMIN SYSTÈME MASTER (2157) -->
-        <section id="admin-space" class="hidden space-y-6">
-          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-800 space-y-6">
-            <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex justify-between items-center">
-              <div>
-                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Administration Système Master</h2>
-                <p class="text-xs text-slate-500">Gestion globale des comptes et réinitialisation des mots de passe</p>
-              </div>
-              <button onclick="logout()" class="text-xs text-rose-600 font-bold hover:underline">Quitter l'Admin</button>
-            </div>
-
-            <!-- GESTION DES GESTIONNAIRES -->
-            <div class="space-y-4">
-              <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
-                <h3 class="font-bold text-xs uppercase text-slate-700 dark:text-slate-300">Ajouter un Gestionnaire</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-                  <input type="text" id="admin-new-manager-name" placeholder="Nom du Gestionnaire *" class="p-2 border rounded-lg text-xs dark:bg-slate-900 dark:border-slate-800 dark:text-white">
-                  <input type="password" id="admin-new-manager-pin" placeholder="Code PIN (ex: 2157)" maxlength="6" class="p-2 border rounded-lg text-xs font-mono dark:bg-slate-900 dark:border-slate-800 dark:text-white">
-                  <button onclick="adminAddManager()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 rounded-lg text-xs transition">Créer Gestionnaire</button>
-                </div>
-              </div>
-
-              <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500">Liste des Gestionnaires</h4>
-              <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                <table class="w-full text-left border-collapse bg-white dark:bg-slate-900 text-xs">
-                  <thead>
-                    <tr class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase font-bold border-b border-slate-200 dark:border-slate-800">
-                      <th class="p-3">Gestionnaire</th>
-                      <th class="p-3">Nouveau PIN</th>
-                      <th class="p-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="admin-managers-table" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <!-- GESTION DES CHAUFFEURS (PIN) -->
-            <div class="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-              <h4 class="font-bold text-xs uppercase tracking-wider text-slate-500">Accès Chauffeurs</h4>
-              <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                <table class="w-full text-left border-collapse bg-white dark:bg-slate-900 text-xs">
-                  <thead>
-                    <tr class="bg-slate-50 dark:bg-slate-950 text-slate-500 uppercase font-bold border-b border-slate-200 dark:border-slate-800">
-                      <th class="p-3">Chauffeur</th>
-                      <th class="p-3">Matricule</th>
-                      <th class="p-3">Nouveau PIN</th>
-                      <th class="p-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="admin-drivers-pin-table" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
-                </table>
-              </div>
-            </div>
-
-          </div>
-        </section>
-
+    <!-- NAVIGATION MOIS & EXPORT -->
+    <section class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="flex items-center space-x-2 w-full md:w-auto justify-between md:justify-start">
+        <button onclick="changeMonth(-1)" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs transition active:scale-95">◄ Mois Préc.</button>
+        <input type="month" id="month-picker" onchange="loadMonthData()" class="p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl font-bold bg-slate-50 dark:bg-slate-950 dark:text-white text-xs">
+        <button onclick="changeMonth(1)" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-xs transition active:scale-95">Mois Suiv. ►</button>
       </div>
-    </main>
-  </div>
 
-  <!-- PIED DE PAGE -->
-  <footer class="max-w-6xl mx-auto px-4 w-full mt-12 text-center text-xs text-slate-400 flex justify-between items-center border-t border-slate-200 dark:border-slate-800 pt-6">
-    <p class="font-medium text-slate-500 dark:text-slate-400">Édité par Maxence HURTADO</p>
-    <button onclick="openAdminPrompt()" class="opacity-30 hover:opacity-100 transition text-[10px] font-mono text-slate-500 dark:text-slate-400 px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-800">⚙️ Admin</button>
+      <div class="flex items-center space-x-2 w-full md:w-auto">
+        <button onclick="exportToPDF()" class="w-full md:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-3 rounded-xl shadow-lg shadow-blue-500/20 text-xs transition flex items-center justify-center gap-2 active:scale-98">
+          📄 Générer la Fiche de Suivi (PDF)
+        </button>
+      </div>
+    </section>
+
+    <!-- BILAN VISUEL DU MOIS -->
+    <section id="month-summary-card" class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 rounded-2xl border border-slate-800 flex flex-wrap justify-between items-center gap-4 shadow-md">
+      <div>
+        <span class="text-xs text-slate-400 font-bold uppercase block">Cumul Heures du Mois</span>
+        <div class="flex items-baseline space-x-2 mt-1">
+          <span id="month-total-cent" class="text-3xl font-black text-blue-400">0.00 c</span>
+          <span id="month-total-hhmm" class="text-sm text-slate-300 font-mono">(0h00)</span>
+        </div>
+      </div>
+      <div class="flex space-x-6 text-xs bg-slate-900/60 p-3.5 rounded-xl border border-slate-800">
+        <div>Repas Midi : <strong id="month-midi-count" class="text-blue-400 font-bold text-sm">0</strong></div>
+        <div>Repas Soir : <strong id="month-soir-count" class="text-blue-400 font-bold text-sm">0</strong></div>
+      </div>
+    </section>
+
+    <!-- GRILLE DE SAISIE PAR HEURES STANDARD -->
+    <section id="month-grid" class="space-y-4"></section>
+
+    <!-- TEMPLATE MASQUÉ PDF -->
+    <div style="position: absolute; left: -9999px; top: -9999px;">
+      <div id="printable-pdf-template"></div>
+    </div>
+
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 mt-12 text-center text-xs text-slate-400 border-t border-slate-200 dark:border-slate-800 pt-6">
+    <p class="font-medium text-slate-500 dark:text-slate-400">Suivi Pro — Carnet d'Activité Chauffeur</p>
   </footer>
 
-  <!-- MODAL PIN CHAUFFEUR -->
-  <div id="pin-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-xl space-y-4">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">Modifier mon Code PIN</h3>
-      <div>
-        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Nouveau Code PIN</label>
-        <div class="relative">
-          <input type="password" id="new-pin-input" maxlength="6" inputmode="numeric" placeholder="••••" class="w-full p-3 pr-10 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl text-center text-lg font-mono">
-          <button type="button" onclick="togglePasswordVisibility('new-pin-input', 'eye-modal-driver')" class="absolute right-3.5 top-3 text-slate-400 text-xs">
-            <span id="eye-modal-driver">👁️‍🗨️</span>
-          </button>
-        </div>
-      </div>
-      <div class="flex space-x-2 pt-2">
-        <button onclick="closeChangePinModal()" class="w-1/2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 py-2.5 rounded-xl font-semibold text-xs">Annuler</button>
-        <button onclick="confirmChangePin()" class="w-1/2 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-semibold text-xs shadow-sm">Confirmer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL PIN GESTIONNAIRE -->
-  <div id="manager-pin-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 max-w-sm w-full shadow-xl space-y-4">
-      <h3 class="text-base font-bold text-slate-900 dark:text-white">Modifier mon Code PIN Gestionnaire</h3>
-      <div>
-        <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Nouveau Code PIN</label>
-        <div class="relative">
-          <input type="password" id="new-manager-pin-input" maxlength="6" inputmode="numeric" placeholder="••••" class="w-full p-3 pr-10 border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white rounded-xl text-center text-lg font-mono">
-          <button type="button" onclick="togglePasswordVisibility('new-manager-pin-input', 'eye-modal-manager')" class="absolute right-3.5 top-3 text-slate-400 text-xs">
-            <span id="eye-modal-manager">👁️‍🗨️</span>
-          </button>
-        </div>
-      </div>
-      <div class="flex space-x-2 pt-2">
-        <button onclick="closeManagerPinModal()" class="w-1/2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 py-2.5 rounded-xl font-semibold text-xs">Annuler</button>
-        <button onclick="confirmManagerPinChange()" class="w-1/2 bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl font-semibold text-xs shadow-sm">Enregistrer</button>
-      </div>
-    </div>
-  </div>
-
   <script>
-    const CONFIG = {
-      SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzgxWCU7eJQ9X8HOEk2H8Bkmpd3H9VZqFtuoCdccAYYmt18-k3HvfK1YJZEt0R6wnaZRg/exec",
-      MASTER_ADMIN_PIN: "2157"
-    };
-
     let state = {
-      currentUser: null,
-      managers: JSON.parse(localStorage.getItem('sp_managers')) || [
-        { id: "m1", name: "Gestionnaire Principal", pin: "2157" }
-      ],
-      drivers: JSON.parse(localStorage.getItem('sp_drivers')) || [],
+      profile: JSON.parse(localStorage.getItem('sp_driver_profile')) || { name: '', matricule: '', plate: '' },
       currentMonth: new Date().toISOString().slice(0, 7),
-      entries: {}
+      entries: JSON.parse(localStorage.getItem('sp_driver_entries')) || {}
     };
 
     function toggleDarkMode() {
@@ -434,461 +186,36 @@
       }
     }
 
-    function updateLiveDateTime() {
-      const now = new Date();
-      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-      const el = document.getElementById('live-datetime-text');
-      if(el) el.innerText = now.toLocaleDateString('fr-FR', options);
+    function saveProfile() {
+      state.profile.name = document.getElementById('driver-name').value.trim();
+      state.profile.matricule = document.getElementById('driver-matricule').value.trim();
+      state.profile.plate = document.getElementById('driver-plate').value.trim();
+      localStorage.setItem('sp_driver_profile', JSON.stringify(state.profile));
+      notifySave();
     }
 
-    function togglePasswordVisibility(inputId, iconId) {
-      const input = document.getElementById(inputId);
-      const icon = document.getElementById(iconId);
-      if (input.type === "password") {
-        input.type = "text";
-        if(icon) icon.innerText = "👁️";
-      } else {
-        input.type = "password";
-        if(icon) icon.innerText = "👁️‍🗨️";
+    function loadProfile() {
+      document.getElementById('driver-name').value = state.profile.name || '';
+      document.getElementById('driver-matricule').value = state.profile.matricule || '';
+      document.getElementById('driver-plate').value = state.profile.plate || '';
+    }
+
+    function notifySave() {
+      const el = document.getElementById('save-indicator');
+      if(el) {
+        el.innerText = '✓ Enregistré';
+        setTimeout(() => { el.innerText = '💾 Enregistré sur cet appareil'; }, 2000);
       }
     }
 
-    function switchLoginTab(role) {
-      const btnDriver = document.getElementById('tab-btn-driver');
-      const btnManager = document.getElementById('tab-btn-manager');
-      const formDriver = document.getElementById('login-form-driver');
-      const formManager = document.getElementById('login-form-manager');
-      const title = document.getElementById('login-title');
-      const subtitle = document.getElementById('login-subtitle');
-
-      if (role === 'driver') {
-        btnDriver.className = "w-1/2 py-2.5 text-xs font-bold rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition flex items-center justify-center gap-1.5";
-        btnManager.className = "w-1/2 py-2.5 text-xs font-bold rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5";
-        formDriver.classList.remove('hidden');
-        formManager.classList.add('hidden');
-        title.innerText = "Connexion Chauffeur";
-        subtitle.innerText = "Sélectionnez votre profil et entrez votre code PIN";
-      } else {
-        btnManager.className = "w-1/2 py-2.5 text-xs font-bold rounded-xl bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm transition flex items-center justify-center gap-1.5";
-        btnDriver.className = "w-1/2 py-2.5 text-xs font-bold rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center justify-center gap-1.5";
-        formManager.classList.remove('hidden');
-        formDriver.classList.add('hidden');
-        title.innerText = "Connexion Gestionnaire";
-        subtitle.innerText = "Sélectionnez votre nom et entrez votre code PIN";
-      }
-      document.getElementById('login-error').classList.add('hidden');
+    // Convertit "HH:MM" en centièmes (ex: "08:30" -> 8.5)
+    function timeToCent(timeStr) {
+      if (!timeStr || !timeStr.includes(':')) return 0;
+      const [h, m] = timeStr.split(':').map(Number);
+      return (h || 0) + (m || 0) / 60;
     }
 
-    function saveState() {
-      localStorage.setItem('sp_managers', JSON.stringify(state.managers));
-      localStorage.setItem('sp_drivers', JSON.stringify(state.drivers));
-      populateDriverSelects();
-      populateManagerSelects();
-    }
-
-    function init() {
-      document.getElementById('driver-month-picker').value = state.currentMonth;
-      document.getElementById('manager-month-picker').value = state.currentMonth;
-      updateLiveDateTime();
-      setInterval(updateLiveDateTime, 30000);
-      
-      populateDriverSelects();
-      populateManagerSelects();
-      fetchOnlineData(false);
-    }
-
-    // LECTURE ROBUSTE DEPUIS LE CLOUD
-    function fetchOnlineData(showAlert = false) {
-      fetch(CONFIG.SCRIPT_URL)
-        .then(res => res.json())
-        .then(data => {
-          if (data && Array.isArray(data.drivers) && data.drivers.length > 0) {
-            state.drivers = data.drivers.map(d => ({
-              id: d.Id || d.id,
-              name: d.Name || d.name,
-              matricule: d.Matricule || d.matricule || "",
-              plate: d.Plate || d.plate || "",
-              pin: d.Pin || d.pin || "0000"
-            }));
-          }
-
-          state.entries = {};
-          if (data && Array.isArray(data.entries)) {
-            data.entries.forEach(row => {
-              if (row.DriverId && row.Date) {
-                const key = `${row.DriverId}_${row.Date}`;
-                state.entries[key] = {
-                  matin: row.Matin !== undefined ? row.Matin : '',
-                  repasMidi: row.RepasMidi === 'OUI',
-                  apresMidi: row.ApresMidi !== undefined ? row.ApresMidi : '',
-                  repasSoir: row.RepasSoir === 'OUI',
-                  absence: row.Absence || 'WORK'
-                };
-              }
-            });
-          }
-
-          saveState();
-
-          if (state.currentUser) {
-            if (state.currentUser.role === 'driver') loadDriverMonthData();
-            if (state.currentUser.role === 'manager') loadManagerData();
-            if (state.currentUser.role === 'admin') loadAdminData();
-          } else {
-            populateDriverSelects();
-            populateManagerSelects();
-          }
-
-          if (showAlert) {
-            alert("Synchronisation réussie : Données chargées depuis le Cloud !");
-          }
-        })
-        .catch(err => {
-          console.error("Erreur de synchronisation Cloud :", err);
-          if (showAlert) {
-            alert("Erreur : Impossible de joindre le Google Sheet.");
-          }
-        });
-    }
-
-    // ÉCRITURE ROBUSTE PAR POST (SANS LIMITE DE TAILLE D'URL)
-    function syncDriversToCloud() {
-      fetch(CONFIG.SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: "saveDrivers",
-          drivers: state.drivers
-        })
-      }).then(() => {
-        console.log("Liste des chauffeurs envoyée au Cloud par POST.");
-      }).catch(err => {
-        console.error("Erreur synchro chauffeurs POST :", err);
-      });
-    }
-
-    function syncToGoogleSheets(driverId, dateStr, entryData) {
-      const isAbsent = entryData.absence && entryData.absence !== 'WORK';
-      const matinVal = isAbsent ? 0 : (parseFloat(entryData.matin) || 0);
-      const amVal = isAbsent ? 0 : (parseFloat(entryData.apresMidi) || 0);
-      const totalCent = (matinVal + amVal).toFixed(2);
-      const driver = state.drivers.find(d => d.id === driverId);
-
-      fetch(CONFIG.SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: "saveEntry",
-          driverId: driverId,
-          driverName: driver ? driver.name : '',
-          yearMonth: state.currentMonth,
-          date: dateStr,
-          matin: entryData.matin || '',
-          repasMidi: entryData.repasMidi ? 'OUI' : 'NON',
-          apresMidi: entryData.apresMidi || '',
-          repasSoir: entryData.repasSoir ? 'OUI' : 'NON',
-          absence: entryData.absence || 'WORK',
-          totalCent: totalCent,
-          totalHHMM: centToHHMM(totalCent)
-        })
-      }).then(() => {
-        console.log("Pointage envoyé au Cloud par POST.");
-      }).catch(err => {
-        console.error("Erreur pointage POST :", err);
-      });
-    }
-
-    function populateDriverSelects() {
-      const loginSelect = document.getElementById('login-driver-id');
-      const managerSelect = document.getElementById('manager-select-driver');
-      if (!loginSelect || !managerSelect) return;
-
-      const currentLoginVal = loginSelect.value;
-      const currentManagerVal = managerSelect.value;
-
-      loginSelect.innerHTML = '<option value="">-- Sélectionner un chauffeur --</option>';
-      managerSelect.innerHTML = '';
-
-      state.drivers.forEach(d => {
-        loginSelect.innerHTML += `<option value="${d.id}">${d.name}</option>`;
-        managerSelect.innerHTML += `<option value="${d.id}">${d.name}</option>`;
-      });
-
-      if (currentLoginVal) loginSelect.value = currentLoginVal;
-      if (currentManagerVal) managerSelect.value = currentManagerVal;
-
-      renderDriversList();
-    }
-
-    function populateManagerSelects() {
-      const loginMgrSelect = document.getElementById('login-manager-id');
-      if(!loginMgrSelect) return;
-      loginMgrSelect.innerHTML = '';
-      state.managers.forEach(m => {
-        loginMgrSelect.innerHTML += `<option value="${m.id}">${m.name}</option>`;
-      });
-    }
-
-    function handleLogin() {
-      const isManagerTab = !document.getElementById('login-form-manager').classList.contains('hidden');
-      const errEl = document.getElementById('login-error');
-      errEl.classList.add('hidden');
-
-      if (isManagerTab) {
-        const mgrId = document.getElementById('login-manager-id').value;
-        const pin = document.getElementById('login-pin-manager').value;
-        const mgr = state.managers.find(m => m.id === mgrId);
-
-        if (!mgr) return showError("Veuillez choisir un gestionnaire.");
-        if (mgr.pin === pin || pin === CONFIG.MASTER_ADMIN_PIN) {
-          state.currentUser = { role: 'manager', id: mgr.id, name: mgr.name };
-          showAppScreen();
-        } else {
-          showError("Code PIN Gestionnaire incorrect.");
-        }
-      } else {
-        const driverId = document.getElementById('login-driver-id').value;
-        const pin = document.getElementById('login-pin-driver').value;
-        const driver = state.drivers.find(d => d.id === driverId);
-        
-        if (!driver) return showError("Veuillez sélectionner un chauffeur.");
-        if (driver.pin && driver.pin !== pin) return showError("Code PIN chauffeur incorrect.");
-
-        state.currentUser = { role: 'driver', ...driver };
-        showAppScreen();
-      }
-    }
-
-    function openAdminPrompt() {
-      const code = prompt("Code d'accès Administrateur Système :");
-      if (code === CONFIG.MASTER_ADMIN_PIN) {
-        state.currentUser = { role: 'admin', name: 'Admin Système' };
-        showAppScreen();
-      } else if (code !== null) {
-        alert("Code Master incorrect.");
-      }
-    }
-
-    function showError(msg) {
-      const errEl = document.getElementById('login-error');
-      errEl.innerText = msg;
-      errEl.classList.remove('hidden');
-    }
-
-    function showAppScreen() {
-      document.getElementById('login-view').classList.add('hidden');
-      document.getElementById('app-content').classList.remove('hidden');
-      document.getElementById('logout-btn').classList.remove('hidden');
-      
-      const badge = document.getElementById('current-user-badge');
-      badge.innerText = state.currentUser.name;
-
-      document.getElementById('driver-space').classList.add('hidden');
-      document.getElementById('manager-space').classList.add('hidden');
-      document.getElementById('admin-space').classList.add('hidden');
-
-      fetchOnlineData(false);
-
-      if (state.currentUser.role === 'admin') {
-        document.getElementById('admin-space').classList.remove('hidden');
-        loadAdminData();
-      } else if (state.currentUser.role === 'manager') {
-        document.getElementById('manager-space').classList.remove('hidden');
-        loadManagerData();
-      } else {
-        document.getElementById('driver-space').classList.remove('hidden');
-        loadDriverMonthData();
-      }
-    }
-
-    function logout() {
-      state.currentUser = null;
-      document.getElementById('login-view').classList.remove('hidden');
-      document.getElementById('app-content').classList.add('hidden');
-      document.getElementById('logout-btn').classList.add('hidden');
-      document.getElementById('login-pin-driver').value = '';
-      document.getElementById('login-pin-manager').value = '';
-      fetchOnlineData(false);
-    }
-
-    function saveDriver() {
-      const nameInput = document.getElementById('new-driver-name');
-      const matriculeInput = document.getElementById('new-driver-matricule');
-      const plateInput = document.getElementById('new-driver-plate');
-      const pinInput = document.getElementById('new-driver-pin');
-
-      const name = nameInput.value.trim();
-      const matricule = matriculeInput.value.trim();
-      const plate = plateInput.value.trim();
-      const pin = pinInput.value.trim();
-
-      if (!name) return alert("Le nom du chauffeur est obligatoire.");
-
-      const newDriver = {
-        id: 'd_' + Date.now(),
-        name: name,
-        matricule: matricule,
-        plate: plate,
-        pin: pin || '0000'
-      };
-
-      state.drivers.push(newDriver);
-      saveState();
-      syncDriversToCloud();
-
-      nameInput.value = '';
-      matriculeInput.value = '';
-      plateInput.value = '';
-      pinInput.value = '';
-
-      alert("Chauffeur ajouté avec succès !");
-    }
-
-    function deleteDriver(driverId) {
-      const driver = state.drivers.find(d => d.id === driverId);
-      if (!driver) return;
-      if (confirm(`Confirmer la suppression de ${driver.name} ?`)) {
-        state.drivers = state.drivers.filter(d => d.id !== driverId);
-        saveState();
-        syncDriversToCloud();
-      }
-    }
-
-    function renderDriversList() {
-      const tbody = document.getElementById('drivers-list-table');
-      const searchVal = (document.getElementById('search-driver-input')?.value || '').toLowerCase();
-      if (!tbody) return;
-      tbody.innerHTML = '';
-
-      const filtered = state.drivers.filter(d => d.name.toLowerCase().includes(searchVal) || (d.matricule && d.matricule.toLowerCase().includes(searchVal)));
-      document.getElementById('driver-count-badge').innerText = `${filtered.length} chauffeur(s)`;
-
-      filtered.forEach(d => {
-        tbody.innerHTML += `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-            <td class="p-3.5 font-bold text-slate-900 dark:text-white">${d.name}</td>
-            <td class="p-3.5 text-slate-500 dark:text-slate-400">${d.matricule || '-'}</td>
-            <td class="p-3.5 text-slate-500 dark:text-slate-400">${d.plate || '-'}</td>
-            <td class="p-3.5 font-mono text-slate-400">••••••</td>
-            <td class="p-3.5 text-right">
-              <button onclick="deleteDriver('${d.id}')" class="bg-rose-50 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/50 dark:text-rose-400 px-3 py-1.5 rounded-lg font-semibold text-xs transition">Supprimer</button>
-            </td>
-          </tr>
-        `;
-      });
-    }
-
-    function adminAddManager() {
-      const name = document.getElementById('admin-new-manager-name').value.trim();
-      const pin = document.getElementById('admin-new-manager-pin').value.trim();
-      if (!name || !pin) return alert("Nom et PIN obligatoires pour créer un gestionnaire.");
-
-      state.managers.push({
-        id: 'm_' + Date.now(),
-        name,
-        pin
-      });
-      saveState();
-      loadAdminData();
-      document.getElementById('admin-new-manager-name').value = '';
-      document.getElementById('admin-new-manager-pin').value = '';
-    }
-
-    function adminDeleteManager(id) {
-      if(state.managers.length <= 1) return alert("Il doit y avoir au moins un gestionnaire actif.");
-      if(confirm("Supprimer ce gestionnaire ?")) {
-        state.managers = state.managers.filter(m => m.id !== id);
-        saveState();
-        loadAdminData();
-      }
-    }
-
-    function adminResetManagerPin(id) {
-      const input = document.getElementById(`admin_mgr_pin_${id}`);
-      const newPin = input.value.trim();
-      if (!newPin || newPin.length < 4) return alert("Le PIN doit contenir au moins 4 chiffres.");
-      const mgr = state.managers.find(m => m.id === id);
-      if (mgr) {
-        mgr.pin = newPin;
-        saveState();
-        loadAdminData();
-        alert(`Code PIN mis à jour pour ${mgr.name}.`);
-      }
-    }
-
-    function loadAdminData() {
-      const mgrTbody = document.getElementById('admin-managers-table');
-      if (mgrTbody) {
-        mgrTbody.innerHTML = '';
-        state.managers.forEach(m => {
-          mgrTbody.innerHTML += `
-            <tr>
-              <td class="p-3 font-bold text-slate-900 dark:text-white">${m.name}</td>
-              <td class="p-3">
-                <input type="text" id="admin_mgr_pin_${m.id}" placeholder="Nouveau PIN" maxlength="6" class="p-1.5 border dark:border-slate-800 bg-slate-50 dark:bg-slate-950 dark:text-white rounded text-center font-mono w-28">
-              </td>
-              <td class="p-3 text-right space-x-1">
-                <button onclick="adminResetManagerPin('${m.id}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded font-semibold transition">Valider</button>
-                <button onclick="adminDeleteManager('${m.id}')" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded font-semibold transition">Supprimer</button>
-              </td>
-            </tr>
-          `;
-        });
-      }
-
-      const tbody = document.getElementById('admin-drivers-pin-table');
-      if (!tbody) return;
-      tbody.innerHTML = '';
-
-      state.drivers.forEach(d => {
-        tbody.innerHTML += `
-          <tr>
-            <td class="p-3 font-bold text-slate-900 dark:text-white">${d.name}</td>
-            <td class="p-3 text-slate-500 dark:text-slate-400">${d.matricule || '-'}</td>
-            <td class="p-3">
-              <input type="text" id="admin_pin_${d.id}" placeholder="Nouveau PIN" maxlength="6" class="p-1.5 border dark:border-slate-800 bg-slate-50 dark:bg-slate-950 dark:text-white rounded text-center font-mono w-28">
-            </td>
-            <td class="p-3 text-right">
-              <button onclick="adminResetDriverPin('${d.id}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1.5 rounded font-semibold transition">Valider</button>
-            </td>
-          </tr>
-        `;
-      });
-    }
-
-    function adminResetDriverPin(driverId) {
-      const input = document.getElementById(`admin_pin_${driverId}`);
-      const newPin = input.value.trim();
-      if (!newPin || newPin.length < 4) return alert("Le PIN doit contenir au moins 4 chiffres.");
-      const driver = state.drivers.find(d => d.id === driverId);
-      if (driver) {
-        driver.pin = newPin;
-        saveState();
-        syncDriversToCloud();
-        loadAdminData();
-        alert(`PIN mis à jour pour ${driver.name}.`);
-      }
-    }
-
-    function showTab(tabId) {
-      document.getElementById('tab-drivers').classList.add('hidden');
-      document.getElementById('tab-summary').classList.add('hidden');
-      document.getElementById(tabId).classList.remove('hidden');
-
-      const btnD = document.getElementById('btn-tab-drivers');
-      const btnS = document.getElementById('btn-tab-summary');
-
-      if (tabId === 'tab-drivers') {
-        btnD.className = "px-4 py-2.5 bg-blue-600 text-white font-semibold text-xs rounded-xl shadow-sm transition";
-        btnS.className = "px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition";
-      } else {
-        btnS.className = "px-4 py-2.5 bg-blue-600 text-white font-semibold text-xs rounded-xl shadow-sm transition";
-        btnD.className = "px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition";
-      }
-    }
-
+    // Convertit des centièmes en format "HH:MM"
     function centToHHMM(cent) {
       if (!cent || isNaN(cent)) return "0h00";
       const val = parseFloat(cent);
@@ -897,27 +224,68 @@
       return `${hours}h${minutes < 10 ? '0' : ''}${minutes}`;
     }
 
-    function buildDayCardHtml(dateStr, dayName, dayNum, isToday, entry, isManager = false) {
-      const isAbsent = entry.absence && entry.absence !== 'WORK';
-      const matinVal = isAbsent ? 0 : (parseFloat(entry.matin) || 0);
-      const amVal = isAbsent ? 0 : (parseFloat(entry.apresMidi) || 0);
-      const totalCent = (matinVal + amVal).toFixed(2);
+    // Calcule la durée entre deux heures "HH:MM" et retourne les centièmes
+    function calculateDuration(startStr, endStr) {
+      if (!startStr || !endStr) return 0;
+      const [sh, sm] = startStr.split(':').map(Number);
+      const [eh, em] = endStr.split(':').map(Number);
+      const startMin = (sh * 60) + (sm || 0);
+      const endMin = (eh * 60) + (em || 0);
+      let diffMin = endMin - startMin;
+      if (diffMin < 0) diffMin += 24 * 60; // Gère le dépassement de minuit si besoin
+      return diffMin / 60;
+    }
 
-      const targetDriverId = isManager 
-        ? document.getElementById('manager-select-driver').value 
-        : state.currentUser.id;
+    function changeMonth(delta) {
+      const picker = document.getElementById('month-picker');
+      let [year, month] = picker.value.split('-').map(Number);
+      
+      month += delta;
+      if (month > 12) {
+        month = 1;
+        year += 1;
+      } else if (month < 1) {
+        month = 12;
+        year -= 1;
+      }
+      
+      const formattedMonth = month < 10 ? '0' + month : month;
+      picker.value = `${year}-${formattedMonth}`;
+      loadMonthData();
+    }
+
+    function updateEntry(dateStr, field, val) {
+      if (!state.entries[dateStr]) {
+        state.entries[dateStr] = { 
+          matinDebut: '', matinFin: '', repasMidi: false, 
+          apresMidiDebut: '', apresMidiFin: '', repasSoir: false, absence: 'WORK' 
+        };
+      }
+      state.entries[dateStr][field] = val;
+      
+      localStorage.setItem('sp_driver_entries', JSON.stringify(state.entries));
+      notifySave();
+      loadMonthData();
+    }
+
+    function buildDayCardHtml(dateStr, dayName, dayNum, isToday, entry) {
+      const isAbsent = entry.absence && entry.absence !== 'WORK';
+      
+      const matinCent = isAbsent ? 0 : calculateDuration(entry.matinDebut, entry.matinFin);
+      const amCent = isAbsent ? 0 : calculateDuration(entry.apresMidiDebut, entry.apresMidiFin);
+      const totalCent = (matinCent + amCent);
 
       return `
-        <div class="p-3.5 bg-white dark:bg-slate-900 rounded-xl border ${isToday ? 'border-blue-500 ring-2 ring-blue-500/20 bg-blue-50/20 dark:bg-blue-950/30' : 'border-slate-200 dark:border-slate-800'} flex flex-col md:flex-row justify-between items-center gap-3">
-          <div class="w-full md:w-36 flex items-center space-x-2">
+        <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border ${isToday ? 'border-blue-500 ring-2 ring-blue-500/20 bg-blue-50/20 dark:bg-blue-950/30' : 'border-slate-200 dark:border-slate-800'} flex flex-col xl:flex-row justify-between items-center gap-4">
+          <div class="w-full xl:w-36 flex items-center space-x-2">
             <span class="font-bold text-slate-900 dark:text-white capitalize text-sm">${dayName} ${dayNum}</span>
             ${isToday ? '<span class="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Aujourd\'hui</span>' : ''}
           </div>
           
-          <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 w-full">
+          <div class="grid grid-cols-1 md:grid-cols-6 gap-3 w-full items-center">
             <div>
-              <label class="text-xs text-slate-500 dark:text-slate-400 font-bold block uppercase mb-1">Motif / Statut</label>
-              <select onchange="updateEntry('${targetDriverId}', '${dateStr}', 'absence', this.value)" class="w-full p-2 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-slate-50 dark:bg-slate-950 dark:text-white font-semibold">
+              <label class="text-[10px] text-slate-500 dark:text-slate-400 font-bold block uppercase mb-1">Motif / Statut</label>
+              <select onchange="updateEntry('${dateStr}', 'absence', this.value)" class="w-full p-2.5 border border-slate-200 dark:border-slate-800 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 dark:text-white font-semibold">
                 <option value="WORK" ${entry.absence === 'WORK' ? 'selected' : ''}>Service Normal</option>
                 <option value="CP" ${entry.absence === 'CP' ? 'selected' : ''}>CP (Congé Payé)</option>
                 <option value="RTT" ${entry.absence === 'RTT' ? 'selected' : ''}>RTT</option>
@@ -927,38 +295,51 @@
               </select>
             </div>
 
-            <div>
-              <label class="text-xs text-slate-500 dark:text-slate-400 font-bold block uppercase mb-1">Matin (c)</label>
-              <input type="number" step="0.01" ${isAbsent ? 'disabled' : ''} value="${entry.matin}" onchange="updateEntry('${targetDriverId}', '${dateStr}', 'matin', this.value)" placeholder="0.00" class="w-full p-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-slate-50 dark:bg-slate-950 dark:text-white font-semibold ${isAbsent ? 'opacity-40 cursor-not-allowed' : ''}">
+            <!-- BLOC MATIN -->
+            <div class="md:col-span-2 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-2">
+              <div class="flex-1">
+                <label class="text-[9px] text-slate-400 font-bold block uppercase">Matin Début / Fin</label>
+                <div class="flex items-center gap-1 mt-1">
+                  <input type="time" ${isAbsent ? 'disabled' : ''} value="${entry.matinDebut || ''}" onchange="updateEntry('${dateStr}', 'matinDebut', this.value)" class="w-full p-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-900 dark:text-white font-semibold">
+                  <span class="text-slate-400 text-xs">à</span>
+                  <input type="time" ${isAbsent ? 'disabled' : ''} value="${entry.matinFin || ''}" onchange="updateEntry('${dateStr}', 'matinFin', this.value)" class="w-full p-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-900 dark:text-white font-semibold">
+                </div>
+              </div>
+              <div class="flex items-center space-x-1 pl-2 border-l border-slate-200 dark:border-slate-800">
+                <input type="checkbox" id="midi_${dateStr}" ${isAbsent ? 'disabled' : ''} ${entry.repasMidi ? 'checked' : ''} onchange="updateEntry('${dateStr}', 'repasMidi', this.checked)" class="w-4 h-4 text-blue-600 rounded">
+                <label for="midi_${dateStr}" class="text-[11px] font-bold text-slate-700 dark:text-slate-300">Repas M.</label>
+              </div>
             </div>
 
-            <div class="flex items-center space-x-2 pt-4">
-              <input type="checkbox" id="${isManager ? 'mgr_' : ''}midi_${dateStr}" ${isAbsent ? 'disabled' : ''} ${entry.repasMidi ? 'checked' : ''} onchange="updateEntry('${targetDriverId}', '${dateStr}', 'repasMidi', this.checked)" class="w-4 h-4 text-blue-600 rounded">
-              <label for="${isManager ? 'mgr_' : ''}midi_${dateStr}" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Repas M.</label>
+            <!-- BLOC APRES-MIDI -->
+            <div class="md:col-span-2 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center gap-2">
+              <div class="flex-1">
+                <label class="text-[9px] text-slate-400 font-bold block uppercase">A.-Midi Début / Fin</label>
+                <div class="flex items-center gap-1 mt-1">
+                  <input type="time" ${isAbsent ? 'disabled' : ''} value="${entry.apresMidiDebut || ''}" onchange="updateEntry('${dateStr}', 'apresMidiDebut', this.value)" class="w-full p-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-900 dark:text-white font-semibold">
+                  <span class="text-slate-400 text-xs">à</span>
+                  <input type="time" ${isAbsent ? 'disabled' : ''} value="${entry.apresMidiFin || ''}" onchange="updateEntry('${dateStr}', 'apresMidiFin', this.value)" class="w-full p-1.5 border border-slate-200 dark:border-slate-800 rounded-lg text-xs bg-white dark:bg-slate-900 dark:text-white font-semibold">
+                </div>
+              </div>
+              <div class="flex items-center space-x-1 pl-2 border-l border-slate-200 dark:border-slate-800">
+                <input type="checkbox" id="soir_${dateStr}" ${isAbsent ? 'disabled' : ''} ${entry.repasSoir ? 'checked' : ''} onchange="updateEntry('${dateStr}', 'repasSoir', this.checked)" class="w-4 h-4 text-blue-600 rounded">
+                <label for="soir_${dateStr}" class="text-[11px] font-bold text-slate-700 dark:text-slate-300">Repas S.</label>
+              </div>
             </div>
 
-            <div>
-              <label class="text-xs text-slate-500 dark:text-slate-400 font-bold block uppercase mb-1">A.-Midi (c)</label>
-              <input type="number" step="0.01" ${isAbsent ? 'disabled' : ''} value="${entry.apresMidi}" onchange="updateEntry('${targetDriverId}', '${dateStr}', 'apresMidi', this.value)" placeholder="0.00" class="w-full p-2 border border-slate-200 dark:border-slate-800 rounded-lg text-sm bg-slate-50 dark:bg-slate-950 dark:text-white font-semibold ${isAbsent ? 'opacity-40 cursor-not-allowed' : ''}">
+            <!-- SOUS-TOTAL JOUR -->
+            <div class="text-right pl-2">
+              <span class="text-[10px] text-slate-400 font-bold uppercase block">Total Jour</span>
+              <span class="font-bold text-blue-600 dark:text-blue-400 text-sm">${totalCent.toFixed(2)} c</span>
+              <span class="text-xs text-slate-500 font-mono block">(${centToHHMM(totalCent)})</span>
             </div>
-
-            <div class="flex items-center space-x-2 pt-4">
-              <input type="checkbox" id="${isManager ? 'mgr_' : ''}soir_${dateStr}" ${isAbsent ? 'disabled' : ''} ${entry.repasSoir ? 'checked' : ''} onchange="updateEntry('${targetDriverId}', '${dateStr}', 'repasSoir', this.checked)" class="w-4 h-4 text-blue-600 rounded">
-              <label for="${isManager ? 'mgr_' : ''}soir_${dateStr}" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Repas S.</label>
-            </div>
-          </div>
-
-          <div class="w-full md:w-36 text-right border-t md:border-t-0 pt-2 md:pt-0 border-slate-100 dark:border-slate-800">
-            <span class="text-xs text-slate-400 font-bold uppercase block">Total Jour</span>
-            <span class="font-bold text-blue-600 dark:text-blue-400 text-sm">${totalCent} c</span>
-            <span class="text-xs text-slate-500 font-mono block">(${centToHHMM(totalCent)})</span>
           </div>
         </div>
       `;
     }
 
-    function loadDriverMonthData() {
-      const yearMonth = document.getElementById('driver-month-picker').value;
+    function loadMonthData() {
+      const yearMonth = document.getElementById('month-picker').value;
       state.currentMonth = yearMonth;
       const grid = document.getElementById('month-grid');
       grid.innerHTML = '';
@@ -966,89 +347,7 @@
       const [year, month] = yearMonth.split('-').map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
       const todayStr = new Date().toISOString().slice(0, 10);
-
-      let currentWeekHtml = '';
-      let weekCentSum = 0; weekMidiSum = 0; weekSoirSum = 0;
-      let monthCentSum = 0; monthMidiSum = 0; monthSoirSum = 0;
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${yearMonth}-${day < 10 ? '0' + day : day}`;
-        const dateObj = new Date(year, month - 1, day);
-        const dayName = dateObj.toLocaleDateString('fr-FR', { weekday: 'short' });
-        const isToday = (dateStr === todayStr);
-
-        const entryKey = `${state.currentUser.id}_${dateStr}`;
-        const entry = state.entries[entryKey] || { matin: '', repasMidi: false, apresMidi: '', repasSoir: false, absence: 'WORK' };
-
-        const isAbsent = entry.absence && entry.absence !== 'WORK';
-        const matinVal = isAbsent ? 0 : (parseFloat(entry.matin) || 0);
-        const amVal = isAbsent ? 0 : (parseFloat(entry.apresMidi) || 0);
-        const totalCent = (matinVal + amVal).toFixed(2);
-
-        weekCentSum += parseFloat(totalCent); monthCentSum += parseFloat(totalCent);
-        if (entry.repasMidi && !isAbsent) { weekMidiSum++; monthMidiSum++; }
-        if (entry.repasSoir && !isAbsent) { weekSoirSum++; monthSoirSum++; }
-
-        currentWeekHtml += buildDayCardHtml(dateStr, dayName, day, isToday, entry, false);
-
-        if (dateObj.getDay() === 0 || day === daysInMonth) {
-          grid.innerHTML += `
-            <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl space-y-3 border border-slate-200 dark:border-slate-800">
-              ${currentWeekHtml}
-              <div class="bg-slate-900 text-white p-3.5 rounded-xl flex flex-col md:flex-row justify-between items-center text-xs font-bold gap-2">
-                <span>TOTAL SEMAINE</span>
-                <div class="flex space-x-4">
-                  <span>Midi: <strong class="text-blue-400">${weekMidiSum}</strong></span>
-                  <span>Soir: <strong class="text-blue-400">${weekSoirSum}</strong></span>
-                  <span class="text-emerald-400 text-sm font-bold">${weekCentSum.toFixed(2)} c (${centToHHMM(weekCentSum)})</span>
-                </div>
-              </div>
-            </div>
-          `;
-          currentWeekHtml = ''; weekCentSum = 0; weekMidiSum = 0; weekSoirSum = 0;
-        }
-      }
-
-      document.getElementById('driver-month-total-cent').innerText = `${monthCentSum.toFixed(2)} c`;
-      document.getElementById('driver-month-total-hhmm').innerText = `(${centToHHMM(monthCentSum)})`;
-      document.getElementById('driver-month-midi-count').innerText = monthMidiSum;
-      document.getElementById('driver-month-soir-count').innerText = monthSoirSum;
-    }
-
-    function updateEntry(targetDriverId, dateStr, field, val) {
-      const entryKey = `${targetDriverId}_${dateStr}`;
-      if (!state.entries[entryKey]) {
-        state.entries[entryKey] = { matin: '', repasMidi: false, apresMidi: '', repasSoir: false, absence: 'WORK' };
-      }
-      state.entries[entryKey][field] = val;
-
-      syncToGoogleSheets(targetDriverId, dateStr, state.entries[entryKey]);
-
-      if (state.currentUser && state.currentUser.role === 'manager') {
-        loadManagerData();
-      } else {
-        loadDriverMonthData();
-      }
-    }
-
-    function loadManagerData() {
-      const driverId = document.getElementById('manager-select-driver').value;
-      const yearMonth = document.getElementById('manager-month-picker').value;
-      state.currentMonth = yearMonth;
-
-      const rateMidi = parseFloat(document.getElementById('meal-midi-rate').value) || 15.00;
-      const rateSoir = parseFloat(document.getElementById('meal-soir-rate').value) || 18.00;
-
-      const driver = state.drivers.find(d => d.id === driverId);
-      if (!driver) return;
-
-      const [year, month] = yearMonth.split('-').map(Number);
-      const daysInMonth = new Date(year, month, 0).getDate();
-      const todayStr = new Date().toISOString().slice(0, 10);
       const todayDateStr = new Date().toLocaleDateString('fr-FR');
-
-      const mgrGrid = document.getElementById('manager-month-grid');
-      mgrGrid.innerHTML = '';
 
       let currentWeekHtml = '';
       let weekCentSum = 0; weekMidiSum = 0; weekSoirSum = 0;
@@ -1064,42 +363,54 @@
         const dayName = dateObj.toLocaleDateString('fr-FR', { weekday: 'short' });
         const isToday = (dateStr === todayStr);
 
-        const entryKey = `${driver.id}_${dateStr}`;
-        const entry = state.entries[entryKey] || { matin: '', repasMidi: false, apresMidi: '', repasSoir: false, absence: 'WORK' };
+        const entry = state.entries[dateStr] || { 
+          matinDebut: '', matinFin: '', repasMidi: false, 
+          apresMidiDebut: '', apresMidiFin: '', repasSoir: false, absence: 'WORK' 
+        };
 
         const isAbsent = entry.absence && entry.absence !== 'WORK';
         if (isAbsent && absenceCounts[entry.absence] !== undefined) {
           absenceCounts[entry.absence]++;
         }
 
-        const matinVal = isAbsent ? 0 : (parseFloat(entry.matin) || 0);
-        const amVal = isAbsent ? 0 : (parseFloat(entry.apresMidi) || 0);
-        const totalCent = (matinVal + amVal).toFixed(2);
+        const matinCent = isAbsent ? 0 : calculateDuration(entry.matinDebut, entry.matinFin);
+        const amCent = isAbsent ? 0 : calculateDuration(entry.apresMidiDebut, entry.apresMidiFin);
+        const totalCent = (matinCent + amCent);
 
-        weekCentSum += parseFloat(totalCent); monthCentSum += parseFloat(totalCent);
+        weekCentSum += totalCent; monthCentSum += totalCent;
         if (entry.repasMidi && !isAbsent) { weekMidiSum++; monthMidiSum++; }
         if (entry.repasSoir && !isAbsent) { weekSoirSum++; monthSoirSum++; }
 
-        currentWeekHtml += buildDayCardHtml(dateStr, dayName, day, isToday, entry, true);
+        currentWeekHtml += buildDayCardHtml(dateStr, dayName, day, isToday, entry);
+
+        let statutLabel = "Service Normal";
+        if(entry.absence === 'CP') statutLabel = "CP";
+        else if(entry.absence === 'RTT') statutLabel = "RTT";
+        else if(entry.absence === 'AM') statutLabel = "Maladie";
+        else if(entry.absence === 'JF') statutLabel = "Férié";
+        else if(entry.absence === 'CSS') statutLabel = "Sans Solde";
+
+        const matinStr = isAbsent ? '-' : (entry.matinDebut && entry.matinFin ? `${matinCent.toFixed(2)}c (${centToHHMM(matinCent)})` : '-');
+        const amStr = isAbsent ? '-' : (entry.apresMidiDebut && entry.apresMidiFin ? `${amCent.toFixed(2)}c (${centToHHMM(amCent)})` : '-');
 
         pdfRowsHtml += `
-          <tr style="border-bottom: 1px solid #e2e8f0; font-size: 9px;">
-            <td style="padding: 4px; font-weight: bold;">${dateStr}</td>
-            <td style="padding: 4px;">${isAbsent ? `<span style="background:#fef3c7; color:#92400e; padding:1px 4px; border-radius:4px; font-weight:bold;">${entry.absence}</span>` : 'Normal'}</td>
-            <td style="padding: 4px;">${isAbsent ? '-' : (entry.matin || '-')}</td>
-            <td style="padding: 4px; font-weight: bold; color: #2563eb;">${entry.repasMidi && !isAbsent ? 'OUI' : '-'}</td>
-            <td style="padding: 4px;">${isAbsent ? '-' : (entry.apresMidi || '-')}</td>
-            <td style="padding: 4px; font-weight: bold; color: #2563eb;">${entry.repasSoir && !isAbsent ? 'OUI' : '-'}</td>
-            <td style="padding: 4px; font-weight: bold;">${totalCent} c</td>
-            <td style="padding: 4px; font-family: monospace;">${centToHHMM(totalCent)}</td>
+          <tr>
+            <td style="font-weight: 700; color: #0f172a;">${dateStr} (${dayName})</td>
+            <td>${statutLabel}</td>
+            <td>${matinStr}</td>
+            <td style="font-weight: 700; color: ${entry.repasMidi && !isAbsent ? '#2563eb' : '#94a3b8'};">${entry.repasMidi && !isAbsent ? 'OUI' : '-'}</td>
+            <td>${amStr}</td>
+            <td style="font-weight: 700; color: ${entry.repasSoir && !isAbsent ? '#2563eb' : '#94a3b8'};">${entry.repasSoir && !isAbsent ? 'OUI' : '-'}</td>
+            <td style="font-weight: 700; color: #0f172a;">${totalCent.toFixed(2)} c</td>
+            <td style="font-family: monospace; font-weight: 600; color: #475569;">${centToHHMM(totalCent)}</td>
           </tr>
         `;
 
         if (dateObj.getDay() === 0 || day === daysInMonth) {
-          mgrGrid.innerHTML += `
+          grid.innerHTML += `
             <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl space-y-3 border border-slate-200 dark:border-slate-800">
               ${currentWeekHtml}
-              <div class="bg-slate-900 text-white p-3.5 rounded-xl flex flex-col md:flex-row justify-between items-center text-xs font-bold gap-2">
+              <div class="bg-slate-900 text-white p-3.5 rounded-xl flex justify-between items-center text-xs font-bold">
                 <span>TOTAL SEMAINE</span>
                 <div class="flex space-x-4">
                   <span>Midi: <strong class="text-blue-400">${weekMidiSum}</strong></span>
@@ -1111,13 +422,13 @@
           `;
 
           pdfRowsHtml += `
-            <tr style="background-color: #f1f5f9; font-weight: bold; font-size: 9px; border-bottom: 2px solid #cbd5e1;">
-              <td colspan="3" style="padding: 5px;">TOTAL SEMAINE ${weekIndex}</td>
-              <td style="padding: 5px; color: #1d4ed8;">${weekMidiSum} midi</td>
-              <td style="padding: 5px;"></td>
-              <td style="padding: 5px; color: #1d4ed8;">${weekSoirSum} soir</td>
-              <td style="padding: 5px; color: #047857;">${weekCentSum.toFixed(2)} c</td>
-              <td style="padding: 5px; font-family: monospace; color: #047857;">${centToHHMM(weekCentSum)}</td>
+            <tr style="background-color: #cbd5e1; font-weight: 800; font-size: 8.5px; border-bottom: 2px solid #94a3b8;">
+              <td colspan="3" style="padding: 4px; color: #0f172a;">CUMUL SEMAINE ${weekIndex}</td>
+              <td style="padding: 4px; color: #1e3a8a;">${weekMidiSum} repas</td>
+              <td style="padding: 4px;"></td>
+              <td style="padding: 4px; color: #1e3a8a;">${weekSoirSum} repas</td>
+              <td style="padding: 4px; color: #047857;">${weekCentSum.toFixed(2)} c</td>
+              <td style="padding: 4px; font-family: monospace; color: #047857;">${centToHHMM(weekCentSum)}</td>
             </tr>
           `;
 
@@ -1125,191 +436,147 @@
         }
       }
 
-      const totalMidiCost = (monthMidiSum * rateMidi).toFixed(2);
-      const totalSoirCost = (monthSoirSum * rateSoir).toFixed(2);
-      const totalGlobalRepas = (parseFloat(totalMidiCost) + parseFloat(totalSoirCost)).toFixed(2);
-
-      document.getElementById('manager-month-total-cent').innerText = `${monthCentSum.toFixed(2)} c`;
-      document.getElementById('manager-month-total-hhmm').innerText = `(${centToHHMM(monthCentSum)})`;
-      document.getElementById('manager-month-midi-count').innerText = monthMidiSum;
-      document.getElementById('manager-month-midi-cost').innerText = `${totalMidiCost}€`;
-      document.getElementById('manager-month-soir-count').innerText = monthSoirSum;
-      document.getElementById('manager-month-soir-cost').innerText = `${totalSoirCost}€`;
+      document.getElementById('month-total-cent').innerText = `${monthCentSum.toFixed(2)} c`;
+      document.getElementById('month-total-hhmm').innerText = `(${centToHHMM(monthCentSum)})`;
+      document.getElementById('month-midi-count').innerText = monthMidiSum;
+      document.getElementById('month-soir-count').innerText = monthSoirSum;
 
       document.getElementById('printable-pdf-template').innerHTML = `
-        <div class="pdf-page-1">
-          <div style="background: #0f172a; color: white; padding: 12px 16px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-            <div style="font-weight: 900; font-size: 16px; letter-spacing: -0.5px;">SUIVI<span style="color: #3b82f6;">PRO</span></div>
-            <div style="text-align: right; font-size: 9px; color: #94a3b8;">
-              <div>Rapport Édité le <strong>${todayDateStr}</strong></div>
-              <div>Page 1 / 2 — Planning & Totaux Hebdomadaires</div>
+        <div class="pdf-page">
+          <div style="background: #0f172a; color: white; padding: 14px 18px; border-radius: 10px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-weight: 900; font-size: 20px; letter-spacing: 0.5px;">SUIVI<span style="color: #3b82f6;">PRO</span></div>
+              <div style="font-size: 9px; color: #94a3b8; text-transform: uppercase; margin-top: 2px; font-weight: 600;">Fiche de Suivi d'Activité</div>
+            </div>
+            <div style="text-align: right; font-size: 9.5px; color: #cbd5e1;">
+              <div>Date d'édition : <strong>${todayDateStr}</strong></div>
+              <div style="color: #60a5fa; font-weight: 700; margin-top: 2px;">PAGE 1 / 2 — RELEVÉ HEBDOMADAIRE</div>
             </div>
           </div>
 
-          <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; font-size: 9px;">
-            <div>Chauffeur : <strong style="color: #0f172a;">${driver.name}</strong></div>
-            <div>Matricule : <strong>${driver.matricule || 'N/A'}</strong></div>
-            <div>Immatriculation : <strong>${driver.plate || 'N/A'}</strong></div>
-            <div>Période : <strong>${yearMonth}</strong></div>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: space-between; font-size: 10px; color: #334155;">
+            <div>Chauffeur : <strong style="color: #0f172a; font-size: 11px;">${state.profile.name || 'Non renseigné'}</strong></div>
+            <div>Matricule : <strong style="color: #0f172a;">${state.profile.matricule || 'N/A'}</strong></div>
+            <div>Véhicule : <strong style="color: #0f172a;">${state.profile.plate || 'N/A'}</strong></div>
+            <div>Période : <strong style="color: #2563eb; font-size: 11px;">${yearMonth}</strong></div>
           </div>
 
-          <table style="width: 100%; border-collapse: collapse; text-align: left;">
+          <table class="pdf-table">
             <thead>
-              <tr style="background-color: #0f172a; color: white; font-size: 8.5px; text-transform: uppercase;">
-                <th style="padding: 5px; border-top-left-radius: 6px;">Date</th>
-                <th style="padding: 5px;">Statut</th>
-                <th style="padding: 5px;">Matin</th>
-                <th style="padding: 5px;">Midi</th>
-                <th style="padding: 5px;">A.-Midi</th>
-                <th style="padding: 5px;">Soir</th>
-                <th style="padding: 5px;">Total Jour</th>
-                <th style="padding: 5px; border-top-right-radius: 6px;">HH:MM</th>
+              <tr>
+                <th style="width: 20%;">Date</th>
+                <th style="width: 16%;">Statut</th>
+                <th style="width: 14%;">Matin</th>
+                <th style="width: 10%;">Repas M.</th>
+                <th style="width: 14%;">A.-Midi</th>
+                <th style="width: 10%;">Repas S.</th>
+                <th style="width: 8%;">Total</th>
+                <th style="width: 8%;">Format</th>
               </tr>
             </thead>
-            <tbody>${pdfRowsHtml}</tbody>
+            <tbody>
+              ${pdfRowsHtml}
+            </tbody>
           </table>
         </div>
 
-        <div class="pdf-page-2 pdf-page-break">
-          <div style="background: #0f172a; color: white; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
-            <div style="font-weight: 900; font-size: 16px;">SUIVI<span style="color: #3b82f6;">PRO</span> — SYNTHÈSE & CUMUL MENSUEL</div>
-            <div style="font-size: 9px; color: #94a3b8;">Page 2 / 2 — Bilan de Paie</div>
-          </div>
-
-          <div style="background: linear-gradient(135deg, #0f172a, #1e1b4b); color: white; padding: 16px; border-radius: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <div class="pdf-page pdf-page-break">
+          <div style="background: #0f172a; color: white; padding: 14px 18px; border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
             <div>
-              <span style="font-size: 9px; color: #94a3b8; text-transform: uppercase; font-weight: bold;">Cumul Heures du Mois</span>
-              <div style="font-size: 24px; font-weight: 900; color: #60a5fa; margin-top: 2px;">${monthCentSum.toFixed(2)} c</div>
-              <span style="font-size: 10px; color: #cbd5e1; font-family: monospace;">(${centToHHMM(monthCentSum)})</span>
+              <div style="font-weight: 900; font-size: 20px; letter-spacing: 0.5px;">SUIVI<span style="color: #3b82f6;">PRO</span></div>
+              <div style="font-size: 9px; color: #94a3b8; text-transform: uppercase; margin-top: 2px; font-weight: 600;">Synthèse Mensuelle d'Activité</div>
             </div>
-            <div style="text-align: right; background: rgba(15, 23, 42, 0.6); padding: 10px; border-radius: 8px; border: 1px solid #334155;">
-              <div style="font-size: 10px; margin-bottom: 2px;">Repas Midi : <strong style="color: #60a5fa;">${monthMidiSum}</strong> (${totalMidiCost}€)</div>
-              <div style="font-size: 10px;">Repas Soir : <strong style="color: #60a5fa;">${monthSoirSum}</strong> (${totalSoirCost}€)</div>
-              <div style="font-size: 11px; font-weight: bold; color: #34d399; margin-top: 4px; border-top: 1px solid #334155; padding-top: 4px;">Total Indemnités : ${totalGlobalRepas} €</div>
+            <div style="text-align: right; font-size: 9.5px; color: #cbd5e1;">
+              <div style="color: #60a5fa; font-weight: 700;">PAGE 2 / 2 — CUMUL ET VALIDATION</div>
             </div>
           </div>
 
-          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-bottom: 20px;">
-            <h3 style="font-size: 10px; font-weight: bold; text-transform: uppercase; color: #64748b; margin: 0 0 10px 0; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px;">Récapitulatif des Congés & Absences (Cumul Mois)</h3>
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; font-size: 10px; color: #334155;">
+            <div>Nom du Chauffeur : <strong style="color: #0f172a;">${state.profile.name || 'Non renseigné'}</strong></div>
+            <div>Période Concernée : <strong style="color: #2563eb;">${yearMonth}</strong></div>
+          </div>
+
+          <div style="background: #0f172a; color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <span style="font-size: 10px; color: #94a3b8; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; display: block;">Cumul Heures Travaillées</span>
+              <div style="font-size: 32px; font-weight: 900; color: #60a5fa; margin: 4px 0;">${monthCentSum.toFixed(2)} <span style="font-size: 18px; color: #93c5fd;">c</span></div>
+              <div style="font-size: 12px; color: #e2e8f0; font-family: monospace; font-weight: 600;">Temps de travail : ${centToHHMM(monthCentSum)}</div>
+            </div>
+            
+            <div style="display: flex; gap: 14px;">
+              <div style="background: rgba(255, 255, 255, 0.08); padding: 14px 20px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: center;">
+                <span style="font-size: 9px; color: #cbd5e1; text-transform: uppercase; font-weight: 700; display: block;">Repas Midi</span>
+                <strong style="font-size: 24px; color: #60a5fa; display: block; margin-top: 2px;">${monthMidiSum}</strong>
+              </div>
+              <div style="background: rgba(255, 255, 255, 0.08); padding: 14px 20px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); text-align: center;">
+                <span style="font-size: 9px; color: #cbd5e1; text-transform: uppercase; font-weight: 700; display: block;">Repas Soir</span>
+                <strong style="font-size: 24px; color: #60a5fa; display: block; margin-top: 2px;">${monthSoirSum}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 20px;">
+            <h3 style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; color: #0f172a; margin: 0 0 10px 0; border-bottom: 2px solid #cbd5e1; padding-bottom: 4px;">Récapitulatif des Absences & Congés (en Jours)</h3>
             <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; text-align: center;">
-              <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                <span style="display: block; font-size: 8px; color: #64748b; font-weight: bold;">CONGÉS PAYÉS</span>
-                <strong style="font-size: 14px; color: #0f172a;">${absenceCounts["CP"]} j</strong>
+              <div style="background: white; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <span style="display: block; font-size: 8px; color: #64748b; font-weight: 700; text-transform: uppercase;">Congés Payés</span>
+                <strong style="font-size: 18px; color: #0f172a; display: block; margin-top: 2px;">${absenceCounts["CP"]} j</strong>
               </div>
-              <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                <span style="display: block; font-size: 8px; color: #64748b; font-weight: bold;">RTT</span>
-                <strong style="font-size: 14px; color: #0f172a;">${absenceCounts["RTT"]} j</strong>
+              <div style="background: white; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <span style="display: block; font-size: 8px; color: #64748b; font-weight: 700; text-transform: uppercase;">RTT</span>
+                <strong style="font-size: 18px; color: #0f172a; display: block; margin-top: 2px;">${absenceCounts["RTT"]} j</strong>
               </div>
-              <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                <span style="display: block; font-size: 8px; color: #64748b; font-weight: bold;">MALADIE</span>
-                <strong style="font-size: 14px; color: #0f172a;">${absenceCounts["AM"]} j</strong>
+              <div style="background: white; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <span style="display: block; font-size: 8px; color: #64748b; font-weight: 700; text-transform: uppercase;">Maladie</span>
+                <strong style="font-size: 18px; color: #0f172a; display: block; margin-top: 2px;">${absenceCounts["AM"]} j</strong>
               </div>
-              <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                <span style="display: block; font-size: 8px; color: #64748b; font-weight: bold;">FÉRIÉS</span>
-                <strong style="font-size: 14px; color: #0f172a;">${absenceCounts["JF"]} j</strong>
+              <div style="background: white; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <span style="display: block; font-size: 8px; color: #64748b; font-weight: 700; text-transform: uppercase;">Fériés</span>
+                <strong style="font-size: 18px; color: #0f172a; display: block; margin-top: 2px;">${absenceCounts["JF"]} j</strong>
               </div>
-              <div style="background: white; padding: 8px; border-radius: 8px; border: 1px solid #e2e8f0;">
-                <span style="display: block; font-size: 8px; color: #64748b; font-weight: bold;">SANS SOLDE</span>
-                <strong style="font-size: 14px; color: #0f172a;">${absenceCounts["CSS"]} j</strong>
+              <div style="background: white; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                <span style="display: block; font-size: 8px; color: #64748b; font-weight: 700; text-transform: uppercase;">Sans Solde</span>
+                <strong style="font-size: 18px; color: #0f172a; display: block; margin-top: 2px;">${absenceCounts["CSS"]} j</strong>
               </div>
             </div>
           </div>
 
-          <div style="border: 1px solid #e2e8f0; padding: 14px; border-radius: 12px; background: white;">
-            <p style="font-size: 9px; color: #94a3b8; margin: 0 0 40px 0;">Observations / Visa Exploitation :</p>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 9px; border-top: 1px solid #f1f5f9; padding-top: 10px; color: #475569;">
-              <div>Signature Chauffeur :</div>
-              <div style="text-align: right;">Signature Responsable :</div>
+          <div style="border: 1px solid #e2e8f0; padding: 16px; border-radius: 10px; background: white;">
+            <p style="font-size: 9.5px; font-weight: 700; color: #64748b; margin: 0 0 50px 0;">Observations / Visa Exploitation :</p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; font-size: 9.5px; border-top: 1px solid #e2e8f0; padding-top: 10px; color: #334155; font-weight: 600;">
+              <div>Visa Chauffeur :</div>
+              <div style="text-align: right;">Visa Exploitation / Direction :</div>
             </div>
           </div>
         </div>
       `;
     }
 
-    function exportToCSV() {
-      const driverId = document.getElementById('manager-select-driver').value;
-      const yearMonth = document.getElementById('manager-month-picker').value;
-      const driver = state.drivers.find(d => d.id === driverId);
-      if (!driver) return alert("Veuillez sélectionner un chauffeur.");
-
-      const [year, month] = yearMonth.split('-').map(Number);
-      const daysInMonth = new Date(year, month, 0).getDate();
-
-      let csvRows = ["Date;Statut;Matin_Cent;Repas_Midi;ApresMidi_Cent;Repas_Soir;Total_Jour_Cent;Total_Jour_HHMM"];
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${yearMonth}-${day < 10 ? '0' + day : day}`;
-        const entryKey = `${driver.id}_${dateStr}`;
-        const entry = state.entries[entryKey] || { matin: '', repasMidi: false, apresMidi: '', repasSoir: false, absence: 'WORK' };
-
-        const isAbsent = entry.absence && entry.absence !== 'WORK';
-        const matinVal = isAbsent ? 0 : (parseFloat(entry.matin) || 0);
-        const amVal = isAbsent ? 0 : (parseFloat(entry.apresMidi) || 0);
-        const totalCent = (matinVal + amVal).toFixed(2);
-
-        csvRows.push(`${dateStr};${entry.absence || 'WORK'};${entry.matin || 0};${entry.repasMidi ? 'OUI' : 'NON'};${entry.apresMidi || 0};${entry.repasSoir ? 'OUI' : 'NON'};${totalCent};${centToHHMM(totalCent)}`);
+    function exportToPDF() {
+      if (!state.profile.name) {
+        alert("Pensez à indiquer votre Nom et Prénom en haut de page avant de générer le document.");
       }
 
-      const blob = new Blob([csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `SuiviPro_${driver.name.replace(/\s+/g, '_')}_${yearMonth}.csv`;
-      link.click();
-    }
-
-    function exportToPDF() {
       const element = document.getElementById('printable-pdf-template');
-      
+      const cleanName = state.profile.name ? state.profile.name.trim().replace(/\s+/g, '_') : 'Chauffeur';
+      const filename = `Fiche_Suivi_${cleanName}_${state.currentMonth}.pdf`;
+
       const opt = {
-        margin:       [0, 0, 0, 0],
-        filename:     `Releve_Mensuel_${state.currentMonth}.pdf`,
+        margin:       0.1,
+        filename:     filename,
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true },
+        html2canvas:  { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
         jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
       };
 
       html2pdf().set(opt).from(element).save();
     }
 
-    function changeMonth(delta) {
-      const picker = document.getElementById('driver-month-picker');
-      const [y, m] = picker.value.split('-').map(Number);
-      const d = new Date(y, m - 1 + delta, 1);
-      picker.value = d.toISOString().slice(0, 7);
-      loadDriverMonthData();
-    }
-
-    function openChangePinModal() { document.getElementById('pin-modal').classList.remove('hidden'); }
-    function closeChangePinModal() { document.getElementById('pin-modal').classList.add('hidden'); document.getElementById('new-pin-input').value = ''; }
-    function confirmChangePin() {
-      const newPin = document.getElementById('new-pin-input').value.trim();
-      if (!newPin || newPin.length < 4) return alert("Le code PIN doit contenir au moins 4 chiffres.");
-      const driver = state.drivers.find(d => d.id === state.currentUser.id);
-      if (driver) {
-        driver.pin = newPin;
-        saveState();
-        syncDriversToCloud();
-        alert("Code PIN mis à jour avec succès.");
-        closeChangePinModal();
-      }
-    }
-
-    function openManagerPinModal() { document.getElementById('manager-pin-modal').classList.remove('hidden'); }
-    function closeManagerPinModal() { document.getElementById('manager-pin-modal').classList.add('hidden'); document.getElementById('new-manager-pin-input').value = ''; }
-    function confirmManagerPinChange() {
-      const newPin = document.getElementById('new-manager-pin-input').value.trim();
-      if (!newPin || newPin.length < 4) return alert("Le code PIN doit contenir au moins 4 chiffres.");
-      
-      const mgr = state.managers.find(m => m.id === state.currentUser.id);
-      if (mgr) {
-        mgr.pin = newPin;
-        saveState();
-        alert("Code PIN gestionnaire mis à jour.");
-        closeManagerPinModal();
-      }
-    }
-
-    window.onload = init;
+    window.onload = function() {
+      document.getElementById('month-picker').value = state.currentMonth;
+      loadProfile();
+      loadMonthData();
+    };
   </script>
 </body>
 </html>
